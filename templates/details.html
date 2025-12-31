@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="detail-area large-form">
+    <h2>📄 全明細一覧</h2>
+
+    <div class="search-form-container">
+        <form method="GET" action="{{ url_for('details_list') }}" class="entry-form">
+            <div class="row">
+                <label for="query">検索:</label>
+                <input type="text" id="query" name="query" value="{{ search_query }}" placeholder="項目またはメモを検索">
+                <button type="submit" class="button">検索</button>
+                {% if search_query %}
+                <a href="{{ url_for('details_list') }}" class="button button-secondary">クリア</a>
+                {% endif %}
+            </div>
+        </form>
+    </div>
+
+    {% if search_query %}
+    <p>「<strong>{{ search_query }}</strong>」の検索結果 ({{ all_entries|length }} 件)</p>
+    {% endif %}
+
+    <div class="table-responsive">
+        <table class="entries">
+            <thead>
+                <tr>
+                    <th>日付/日</th>
+                    <th>区分</th>
+                    <th>項目</th>
+                    <th>金額</th>
+                    <th>負担者</th>
+                    <th>対象</th>
+                    <th>メモ</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for entry in all_entries %}
+                <tr class="{% if entry.is_fixed %}fixed-row{% endif %}">
+                    <td>
+                        {% if entry.is_fixed %}
+                        毎月 {{ entry.day_of_month }} 日
+                        {% else %}
+                        {{ entry.date }}
+                        {% endif %}
+                    </td>
+                    <td>
+                        {{ entry.kubun_display }}
+                    </td>
+                    <td>{{ entry.item }}</td>
+                    <td class="money-text {% if entry.kubun == '支出' %}expense{% else %}income{% endif %}">
+                        {{ "{: ,}".format(entry.money | int) }}
+                    </td>
+                    <td>{{ entry.paid_by }}</td>
+                    <td>{{ entry.paid_for }}</td>
+                    <td>{{ entry.memo }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

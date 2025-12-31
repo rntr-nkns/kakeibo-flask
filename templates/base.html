@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ja">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>家計簿アプリ</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <h1>📒 家計簿管理アプリ</h1>
+
+            <nav class="tabs">
+                <a href="{{ url_for('entry_form') }}"
+                    class="tab-link {% if active_page == 'entry' %}active{% endif %}">入力</a>
+                <a href="{{ url_for('fixed_expenses') }}"
+                    class="tab-link {% if active_page == 'fixed_expense' %}active{% endif %}">固定支出</a>
+                <a href="{{ url_for('index') }}"
+                    class="tab-link {% if active_page == 'calendar' %}active{% endif %}">カレンダー</a>
+                <a href="{{ url_for('details_list') }}"
+                    class="tab-link {% if active_page == 'details' %}active{% endif %}">明細一覧</a>
+                <a href="{{ url_for('analysis') }}"
+                    class="tab-link {% if active_page == 'analysis' %}active{% endif %}">分析</a>
+                <a href="{{ url_for('settlement') }}"
+                    class="tab-link {% if active_page == 'settlement' %}active{% endif %}">清算</a>
+            </nav>
+        </header>
+
+        {% with messages = get_flashed_messages() %}
+        {% if messages %}
+        <div class="flash">
+            {% for m in messages %}
+            <div class="flash-item">{{ m }}</div>
+            {% endfor %}
+        </div>
+        {% endif %}
+        {% endwith %}
+
+        <main>
+            {% block content %}{% endblock %}
+        </main>
+
+        <footer>
+            <small>制作: 2025/10</small>
+        </footer>
+    </div>
+</body>
+
+</html>

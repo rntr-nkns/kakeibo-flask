@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="analysis-area">
+    <h2>{{ year }}年{{ month }}月の支出分析
+        ({% if member == 'all' %}全体{% else %}{{ member }}{% endif %}の負担分)</h2>
+
+    <div class="top-area" style="display: block;">
+
+        <div class="calendar-controls" style="max-width: 340px;">
+            <div class="nav-month">
+                <a href="{{ url_for('analysis', year=prev_month.year, month=prev_month.month, member=member) }}"
+                    class="nav-button">&lt;</a>
+                <span class="current-month">{{ year }}年 {{ month }}月</span>
+                <a href="{{ url_for('analysis', year=next_month.year, month=next_month.month, member=member) }}"
+                    class="nav-button">&gt;</a>
+            </div>
+        </div>
+
+        <form class="member-filter-form" method="GET" action="{{ url_for('analysis') }}">
+            <input type="hidden" name="year" value="{{ year }}">
+            <input type="hidden" name="month" value="{{ month }}">
+
+            <label for="member-select">支出者別絞り込み:</label>
+            <select id="member-select" name="member" onchange="this.form.submit()">
+                {% for m in members %}
+                {% if m != ALL_MEMBER_KEY %}
+                <option value="{{ m }}" {% if member==m %}selected{% endif %}>
+                    {{ m }}
+                </option>
+                {% endif %}
+                {% endfor %}
+            </select>
+        </form>
+    </div>
+
+    <div class="month-summary-area" style="margin-top: 20px;">
+        <h3>集計結果</h3>
+        <div class="summary-cards">
+            <div class="summary-card expense-card">
+                <h4>総支出</h4>
+                <p>{{ total_expense | int | default(0) | format_money }} 円</p>
+            </div>
+        </div>
+    </div>
+
+    <hr>
+
+    <div class="chart-container" style="max-width: 600px; margin: 30px auto;">
+        {% if chart_data_values %}
+        <canvas id="expensePieChart"></canvas>
+        {% else %}
+        <p>該当する支出データがありません。</p>
+        {% endif %}
+    </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+    {% if chart_data_values %}
+    // Flaskから渡されたデータ (JSON形式をJavaScriptオブジェクトに変換)
+    const labels = {{ chart_data_labels | tojson | safe }};
+    const data = {{ chart_data_values | tojson | safe }};
+
+    const ctx = document.getElementById('expensePieChart').getContext('2d');
+
+    // 円グラフ用の色を定義
+    const backgroundColors = [
+        '#1f77b4', '#ff7f0e', '#2ca02c', '#d62728', '#9467bd',
+        '#8c564b', '#e377c2', '#7f7f7f', '#bcbd22', '#17becf'
+    ];
+
+    new Chart(ctx, {
+        type: 'pie',
+        data: {
+            labels: labels,
+            datasets: [{
+                data: data,
+                // ラベルの数だけ色を割り当てる
+                backgroundColor: backgroundColors.slice(0, labels.length),
+                hoverOffset: 4
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: {
+                    position: 'top',
+                },
+                title: {
+                    display: true,
+                    text: '月ごとの支出項目別割合'
+                },
+                tooltip: {
+                    callbacks: {
+                        label: function (context) {
+                            let label = context.label || '';
+                            if (label) {
+                                label += ': ';
+                            }
+                            // 金額と割合をツールチップに表示
+                            let value = context.parsed;
+                            let total = context.dataset.data.reduce((a, b) => a + b, 0);
+                            let percentage = total > 0 ? ((value / total) * 100).toFixed(1) : 0;
+
+                            // 金額をカンマ区切りで表示
+                            label += new Intl.NumberFormat('ja-JP').format(value) + '円 (' + percentage + '%)';
+                            return label;
+                        }
+                    }
+                }
+            }
+        },
+    });
+    {% endif %}
+</script>
+{% endblock %}

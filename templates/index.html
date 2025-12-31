@@ -1,0 +1,185 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="top-area">
+    <div class="calendar-controls">
+        <div class="month-navigation">
+            <a href="{{ url_for('index', year=prev_month.year, month=prev_month.month, member=member) }}"
+                class="nav-button">
+                <span class="arrow">◀︎</span>
+            </a>
+            <div class="current-month-display">
+                <form method="get" action="{{ url_for('index') }}" class="select-form">
+                    <label>
+                        <select name="year" onchange="this.form.submit()">
+                            {% for y in range(2020, 2031) %}
+                            <option value="{{ y }}" {% if y==year %}selected{% endif %}>{{ y }}年</option>
+                            {% endfor %}
+                        </select>
+                    </label>
+                    <label>
+                        <select name="month" onchange="this.form.submit()">
+                            {% for m in range(1,13) %}
+                            <option value="{{ m }}" {% if m==month %}selected{% endif %}>{{ m }}月</option>
+                            {% endfor %}
+                        </select>
+                    </label>
+
+                    <label>
+                        <select name="member" onchange="this.form.submit()">
+                            {% for m in members %}
+                            <option value="{{ m }}" {% if m==member %}selected{% endif %}>{{ m }}</option>
+                            {% endfor %}
+                        </select>
+                    </label>
+
+                    {% if selected_date %}
+                    <input type="hidden" name="day" value="{{ selected_date.day }}">
+                    {% endif %}
+                </form>
+            </div>
+
+            <a href="{{ url_for('index', year=next_month.year, month=next_month.month, member=member) }}"
+                class="nav-button">
+                <span class="arrow">▶︎</span>
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="calendar">
+    <div class="weekdays">
+        {% for w in weekdays %}
+        <div class="weekday">{{ w }}</div>
+        {% endfor %}
+    </div>
+
+    {% for week in month_days %}
+    <div class="week">
+        {% for d in week %}
+        {% if d == 0 %}
+        <div class="day empty"></div>
+        {% else %}
+        {% set key_date = (year ~ "-" ~ ("%02d"|format(month)) ~ "-" ~ ("%02d"|format(d))) %}
+        {% set cell_classes = "day-cell" %}
+        {% if selected_date and selected_date|string == key_date %}
+        {% set cell_classes = cell_classes + " selected-day" %}
+        {% endif %}
+
+        <div class="{{ cell_classes }}">
+            <a href="{{ url_for('index', year=year, month=month, day=d, member=member) }}" class="day-link">
+                <span class="day-number">{{ d }}</span>
+                {% if daily_summary is not none and key_date in daily_summary %}
+                {% set row = daily_summary[key_date] %}
+                {% if row.get("収入", 0) > 0 %}
+                <div class="money-text income">+ {{ "{:,}".format(row.get("収入",0)) }}</div>
+                {% endif %}
+                {% if row.get("支出", 0) > 0 %}
+                <div class="money-text expense">- {{ "{:,}".format(row.get("支出",0)) }}</div>
+                {% endif %}
+                {% endif %}
+            </a>
+        </div>
+        {% endif %}
+        {% endfor %}
+    </div>
+    {% endfor %}
+
+</div>
+
+<div class="month-summary-area">
+    <h3>{{ year }}年 {{ month }}月の合計</h3>
+    <div class="summary-cards">
+        <div class="summary-card income-card">
+            <h4>収入合計</h4>
+            <p>+ {{ "{:,}".format(month_summary.income) }} 円</p>
+        </div>
+        <div class="summary-card expense-card">
+            <h4>支出合計</h4>
+            <p>- {{ "{:,}".format(month_summary.expense) }} 円</p>
+        </div>
+        <div class="summary-card balance-card {% if month_summary.balance < 0 %}negative{% endif %}">
+            <h4>収支</h4>
+            <p>{{ "{:+,}".format(month_summary.balance) }} 円</p>
+        </div>
+    </div>
+</div>
+<div class="detail-area">
+    <h3>選択日: {{ selected_date if selected_date else "（選択なし）" }}</h3>
+
+    {# 支出の明細を表示 #}
+    {% set expense_entries = entries_for_day | selectattr('kubun', 'equalto', '支出') | list %}
+    {% if expense_entries %}
+    <h4>- 支出明細</h4>
+    <div class="table-responsive">
+        <table class="entries expense-entries">
+            <thead>
+                <tr>
+                    <th>項目</th>
+                    <th>金額</th>
+                    <th>支払った人</th>
+                    <th>対象者</th>
+                    <th>メモ</th>
+                    <th>編集/削除</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for e in expense_entries %}
+                <tr>
+                    <td>{{ e.item }}</td>
+                    <td class="expense-money">- {{ "{:,}".format(e.money) }}</td>
+                    <td>{{ e.paid_by }}</td>
+                    <td>{{ e.paid_for }}</td>
+                    <td>{{ e.memo }}</td>
+                    <td>
+                        {% if e.is_fixed is defined and e.is_fixed %}
+                        <span style="color: #999;">（固定支出）</span>
+                        {% else %}
+                        <a href="{{ url_for('entry_form', entry_id=e.id) }}" class="edit-link">編集/削除</a>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% endif %}
+
+    {# 収入の明細を表示 #}
+    {% set income_entries = entries_for_day | selectattr('kubun', 'equalto', '収入') | list %}
+    {% if income_entries %}
+    <h4 style="margin-top: 1.5em;">+ 収入明細</h4>
+    <div class="table-responsive">
+        <table class="entries income-entries">
+            <thead>
+                <tr>
+                    <th>項目</th>
+                    <th>金額</th>
+                    <th>受取人</th>
+                    <th>メモ</th>
+                    <th>編集/削除</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for e in income_entries %}
+                <tr>
+                    <td>{{ e.item }}</td>
+                    <td class="income-money">+ {{ "{:,}".format(e.money) }}</td>
+                    <td>{{ e.paid_for }}</td>
+                    <td>{{ e.memo }}</td>
+                    <td>
+                        <a href="{{ url_for('entry_form', entry_id=e.id) }}" class="edit-link">編集/削除</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% endif %}
+
+    {% if not entries_for_day %}
+    <p>その日の明細はありません。</p>
+    {% endif %}
+
+</div>
+
+{% endblock %}

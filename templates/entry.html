@@ -1,0 +1,301 @@
+{% extends "base.html" %}
+{% block content %}
+<script>
+    /**
+     * 「区分」の選択値に基づいて「支払った人」と「負担すべき人」の入力欄の表示を切り替えます。
+     * @param {string} kubunValue - 選択された「区分」の値（"収入" または "支出"）。
+     */
+    function togglePaymentDetails(kubunValue) {
+        const paymentDetailsRow = document.getElementById('payment-details');
+        const incomeDetailsRow = document.getElementById('income-details');
+        const paymentIconsRow = document.getElementById('payment-icons');
+        const incomeIconsRow = document.getElementById('income-icons');
+
+        if (kubunValue === '支出') {
+            paymentDetailsRow.style.display = 'flex';
+            paymentIconsRow.style.display = 'flex';
+            incomeDetailsRow.style.display = 'none';
+            incomeIconsRow.style.display = 'none';
+        } else {
+            paymentDetailsRow.style.display = 'none';
+            paymentIconsRow.style.display = 'none';
+            incomeDetailsRow.style.display = 'flex';
+            incomeIconsRow.style.display = 'flex';
+        }
+    }
+
+    // ページロード時の初期処理
+    document.addEventListener('DOMContentLoaded', (event) => {
+        // 現在選択されている「区分」の値を取得し、初期表示を制御する
+        const kubunSelect = document.querySelector('select[name="kubun"]');
+        if (kubunSelect) {
+            togglePaymentDetails(kubunSelect.value);
+        }
+    });
+</script>
+
+<div class="form-area large-form">
+    <h2>{% if entry %}明細の編集・削除 (ID: {{ entry.id }}){% else %}新規入力{% endif %}</h2>
+
+    <form action="{{ url_for( 'update_or_delete' if entry else 'add' ) }}" method="post" class="entry-form">
+
+        {% if entry %}
+        <input type="hidden" name="id" value="{{ entry.id }}">
+        {% endif %}
+
+        <div class="row">
+            <label>日付
+                <input type="date" name="date" value="{{ entry.date if entry else today }}">
+            </label>
+            <label>区分
+                <select name="kubun" onchange="togglePaymentDetails(this.value)">
+                    <option value="収入" {% if entry and entry.kubun=='収入' %}selected{% endif %}>収入</option>
+                    <option value="支出" {% if entry and entry.kubun=='支出' %}selected{% endif %} {% if not entry
+                        %}selected{% endif %}>支出</option>
+                </select>
+            </label>
+        </div>
+        <div class="row" id="income-details">
+            <label>受取人
+                <select name="received_by">
+                    {% set pb = entry.paid_by if entry else 'りん' %}
+                    <option value="りん" {% if pb=='りん' %}selected{% endif %}>りん</option>
+                    <option value="まほ" {% if pb=='まほ' %}selected{% endif %}>まほ</option>
+                </select>
+            </label>
+        </div>
+        <div class="row" id="payment-details">
+            <label>支払った人
+                <select name="paid_by">
+                    {% set pb = entry.paid_by if entry else 'りん' %}
+                    <option value="りん" {% if pb=='りん' %}selected{% endif %}>りん</option>
+                    <option value="まほ" {% if pb=='まほ' %}selected{% endif %}>まほ</option>
+                </select>
+            </label>
+            <label>負担すべき人
+                <select name="paid_for">
+                    {% set pf = entry.paid_for if entry else '両方' %}
+                    <option value="りん" {% if pf=='りん' %}selected{% endif %}>りん</option>
+                    <option value="まほ" {% if pf=='まほ' %}selected{% endif %}>まほ</option>
+                    <option value="両方" {% if pf=='両方' %}selected{% endif %}>両方 (割り勘)</option>
+                </select>
+            </label>
+        </div>
+        <div class="row" id="payment-icons">
+            <label>項目
+                <div class="icon-buttons">
+
+                    <label class="icon-label">
+                        <input type="radio" name="item" value="食費🍙" {% if (entry and entry.item=='食費🍙' ) or (not entry
+                            and True) %}checked{% endif %} class="icon-radio">
+                        <span class="icon-button">
+                            <img src="{{ url_for('static', filename='icons/食費.svg') }}" alt="食費アイコン"
+                                class="category-icon">
+                            <span class="icon-text">食費</span>
+                        </span>
+                    </label>
+
+                    <label class="icon-label">
+                        <input type="radio" name="item" value="日用品🧴" {% if entry and entry.item=='日用品🧴' %}checked{%
+                            endif %} class="icon-radio">
+                        <span class="icon-button">
+                            <img src="{{ url_for('static', filename='icons/日用品.svg') }}" alt="日用品アイコン"
+                                class="category-icon">
+                            <span class="icon-text">日用品</span>
+                        </span>
+                    </label>
+
+                    <label class="icon-label">
+                        <input type="radio" name="item" value="服・美容👗" {% if entry and entry.item=='服・美容👗' %}checked{%
+                            endif %} class="icon-radio">
+                        <span class="icon-button">
+                            <img src="{{ url_for('static', filename='icons/服・美容.svg') }}" alt="服・美容アイコン"
+                                class="category-icon">
+                            <span class="icon-text">服・美容</span>
+                        </span>
+                    </label>
+
+                    <label class="icon-label">
+                        <input type="radio" name="item" value="病院💊" {% if entry and entry.item=='病院💊' %}checked{%
+                            endif %} class="icon-radio">
+                        <span class="icon-button">
+                            <img src="{{ url_for('static', filename='icons/病院.svg') }}" alt="病院アイコン"
+                                class="category-icon">
+                            <span class="icon-text">病院</span>
+                        </span>
+                    </label>
+
+                    <label class="icon-label">
+                        <input type="radio" name="item" value="交際費・レジャー🎡" {% if entry and entry.item=='交際費・レジャー🎡'
+                            %}checked{% endif %} class="icon-radio">
+                        <span class="icon-button">
+                            <img src="{{ url_for('static', filename='icons/交際費・レジャー.svg') }}" alt="交際費・レジャーアイコン"
+                                class="category-icon">
+                            <span class="icon-text">交際費<br>レジャー</span>
+                        </span>
+                    </label>
+
+                    <label class="icon-label">
+                        <input type="radio" name="item" value="交通費🚃" {% if entry and entry.item=='交通費🚃' %}checked{%
+                            endif %} class="icon-radio">
+                        <span class="icon-button">
+                            <img src="{{ url_for('static', filename='icons/交通費.svg') }}" alt="交通費アイコン"
+                                class="category-icon">
+                            <span class="icon-text">交通費</span>
+                        </span>
+                    </label>
+
+                    <label class="icon-label">
+                        <input type="radio" name="item" value="サブスク🎬" {% if entry and entry.item=='サブスク🎬' %}checked{%
+                            endif %} class="icon-radio">
+                        <span class="icon-button">
+                            <img src="{{ url_for('static', filename='icons/サブスク.svg') }}" alt="サブスクアイコン"
+                                class="category-icon">
+                            <span class="icon-text">サブスク</span>
+                        </span>
+                    </label>
+
+                    <label class="icon-label">
+                        <input type="radio" name="item" value="家賃🏠" {% if entry and entry.item=='家賃🏠' %}checked{%
+                            endif %} class="icon-radio">
+                        <span class="icon-button">
+                            <img src="{{ url_for('static', filename='icons/家賃.svg') }}" alt="家賃アイコン"
+                                class="category-icon">
+                            <span class="icon-text">家賃</span>
+                        </span>
+                    </label>
+
+                    <label class="icon-label">
+                        <input type="radio" name="item" value="水道🚰" {% if entry and entry.item=='水道🚰' %}checked{%
+                            endif %} class="icon-radio">
+                        <span class="icon-button">
+                            <img src="{{ url_for('static', filename='icons/水道.svg') }}" alt="水道アイコン"
+                                class="category-icon">
+                            <span class="icon-text">水道</span>
+                        </span>
+                    </label>
+
+                    <label class="icon-label">
+                        <input type="radio" name="item" value="ガス🔥" {% if entry and entry.item=='ガス🔥' %}checked{%
+                            endif %} class="icon-radio">
+                        <span class="icon-button">
+                            <img src="{{ url_for('static', filename='icons/ガス.svg') }}" alt="ガスアイコン"
+                                class="category-icon">
+                            <span class="icon-text">ガス</span>
+                        </span>
+                    </label>
+
+                    <label class="icon-label">
+                        <input type="radio" name="item" value="電気💡" {% if entry and entry.item=='電気💡' %}checked{%
+                            endif %} class="icon-radio">
+                        <span class="icon-button">
+                            <img src="{{ url_for('static', filename='icons/電気.svg') }}" alt="電気アイコン"
+                                class="category-icon">
+                            <span class="icon-text">電気</span>
+                        </span>
+                    </label>
+
+                    <label class="icon-label">
+                        <input type="radio" name="item" value="通信費📶" {% if entry and entry.item=='通信費📶' %}checked{%
+                            endif %} class="icon-radio">
+                        <span class="icon-button">
+                            <img src="{{ url_for('static', filename='icons/通信費.svg') }}" alt="通信費アイコン"
+                                class="category-icon">
+                            <span class="icon-text">通信費</span>
+                        </span>
+                    </label>
+
+                    <label class="icon-label">
+                        <input type="radio" name="item" value="教育費📚" {% if entry and entry.item=='教育費📚' %}checked{%
+                            endif %} class="icon-radio">
+                        <span class="icon-button">
+                            <img src="{{ url_for('static', filename='icons/教育費.svg') }}" alt="教育費アイコン"
+                                class="category-icon">
+                            <span class="icon-text">教育費</span>
+                        </span>
+                    </label>
+
+                    <label class="icon-label">
+                        <input type="radio" name="item" value="貯蓄💰" {% if entry and entry.item=='貯蓄💰' %}checked{%
+                            endif %} class="icon-radio">
+                        <span class="icon-button">
+                            <img src="{{ url_for('static', filename='icons/貯蓄.svg') }}" alt="貯蓄アイコン"
+                                class="category-icon">
+                            <span class="icon-text">貯蓄</span>
+                        </span>
+                    </label>
+
+                    <label class="icon-label">
+                        <input type="radio" name="item" value="その他" {% if entry and entry.item=='その他' %}checked{%
+                            endif %} class="icon-radio">
+                        <span class="icon-button">
+                            <img src="{{ url_for('static', filename='icons/その他.svg') }}" alt="その他アイコン"
+                                class="category-icon">
+                            <span class="icon-text">その他</span>
+                        </span>
+                    </label>
+
+                </div>
+            </label>
+        </div>
+        <div class="row" id="income-icons">
+            <label>項目
+                <div class="icon-buttons">
+
+                    <label class="icon-label">
+                        <input type="radio" name="item" value="給料" {% if (entry and entry.item=='給料' ) or (not entry
+                            and True) %}checked{% endif %} class="icon-radio">
+                        <span class="icon-button">
+                            <img src="{{ url_for('static', filename='icons/給料.svg') }}" alt="給料アイコン"
+                                class="category-icon">
+                            <span class="icon-text">給料</span>
+                        </span>
+                    </label>
+
+                    <label class="icon-label">
+                        <input type="radio" name="item" value="賞与" {% if entry and entry.item=='賞与' %}checked{%
+                            endif %} class="icon-radio">
+                        <span class="icon-button">
+                            <img src="{{ url_for('static', filename='icons/賞与.svg') }}" alt="賞与アイコン"
+                                class="category-icon">
+                            <span class="icon-text">賞与</span>
+                        </span>
+                    </label>
+
+                    <label class="icon-label">
+                        <input type="radio" name="item" value="臨時収入" {% if entry and entry.item=='臨時収入' %}checked{%
+                            endif %} class="icon-radio">
+                        <span class="icon-button">
+                            <img src="{{ url_for('static', filename='icons/臨時収入.svg') }}" alt="臨時収入アイコン"
+                                class="category-icon">
+                            <span class="icon-text">臨時収入</span>
+                        </span>
+                    </label>
+
+                </div>
+            </label>
+        </div>
+        <div class="row">
+            <label>金額
+                <input type="number" name="money" min="0" step="1" value="{{ entry.money if entry else 0 }}">
+            </label>
+        </div>
+        <div class="row">
+            <label style="flex:1">メモ
+                <input type="text" name="memo" placeholder="メモ" value="{{ entry.memo if entry else '' }}">
+            </label>
+        </div>
+
+        <div class="row">
+            {% if entry %}
+            <button type="submit" name="action" value="update" class="update-btn">明細を更新</button>
+            <button type="submit" name="action" value="delete" class="delete-btn"
+                onclick="return confirm('ID: {{ entry.id }} の明細を本当に削除しますか？');">明細を削除</button>
+            {% else %}
+            <button type="submit" name="action" value="add">追加</button>
+            {% endif %}
+        </div>
+    </form>
+</div>
+
+{% endblock %}

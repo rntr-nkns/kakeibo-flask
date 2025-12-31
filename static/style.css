@@ -1,0 +1,747 @@
+body {
+    margin: 16px;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Hiragino Kaku Gothic ProN", "Yu Gothic", "Noto Sans JP", sans-serif;
+    color: #222;
+}
+
+.container {
+    max-width: 1100px;
+    margin: 0 auto;
+}
+
+header h1 {
+    margin: 0 0 12px 0;
+}
+
+.top-area {
+    display: flex;
+    gap: 0;
+    align-items: flex-start;
+    justify-content: center;
+}
+
+.form-area {
+    flex: 1;
+    padding: 12px;
+    border: 1px solid #eee;
+    border-radius: 8px;
+}
+
+.calendar-controls {
+    width: 100%;
+    max-width: 340px;
+    height: fit-content;
+    padding: 12px;
+    border: 1px solid #eee;
+    border-radius: 8px;
+}
+
+/* ===========================
+   入力フォーム
+   =========================== */
+.entry-form .row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 16px;
+}
+
+.entry-form label {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 120px;
+    font-size: 14px;
+}
+
+.entry-form input[type="text"],
+.entry-form input[type="date"],
+.entry-form input[type="number"],
+.entry-form select {
+    padding: 6px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+}
+
+.entry-form button {
+    padding: 8px 12px;
+    border: none;
+    border-radius: 6px;
+    background: #007bff;
+    color: white;
+    cursor: pointer;
+}
+
+/* 削除ボタン (詳細度を上げて !important を削除) */
+.entry-form button.delete-btn {
+    background: #cc0000;
+    /* 支出の色に合わせる */
+}
+
+/* カテゴリ選択アイコン */
+.category-select-area {
+    /* flex: 1; と min-width: 120px; は他のlabelと揃える */
+    flex: 1;
+    min-width: 120px;
+}
+
+.icon-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 4px;
+    /* ラベルとの間隔調整 */
+}
+
+/* アイコン用ラベル (詳細度を上げて !important を削除) */
+/* .entry-form label のスタイルを上書きリセット */
+.entry-form label.icon-label {
+    flex: 0 0 auto;
+    width: 60px;
+    min-width: auto;
+    margin: 0;
+    padding: 0;
+    cursor: pointer;
+}
+
+.icon-radio {
+    /* 実際のラジオボタンは非表示 */
+    display: none;
+}
+
+.icon-button {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 60px;
+    height: 60px;
+    border: 2px solid #ddd;
+    border-radius: 8px;
+    background-color: #f9f9f9;
+    transition: all 0.2s;
+}
+
+.icon-radio:checked+.icon-button {
+    /* 選択時 */
+    border-color: #007bff;
+    background-color: #e6f7ff;
+    color: #007bff;
+}
+
+.icon-button:hover {
+    background-color: #f0f0f0;
+}
+
+.category-icon {
+    width: 24px;
+    height: 24px;
+    margin-bottom: 3px;
+}
+
+.icon-text {
+    font-size: 0.8em;
+    font-weight: bold;
+}
+
+/* ===========================
+   カレンダー
+   =========================== */
+.calendar {
+    margin-top: 18px;
+}
+
+.weekdays {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+    margin-bottom: 6px;
+}
+
+.week {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 6px;
+    margin-bottom: 6px;
+}
+
+.weekday {
+    padding: 6px 0;
+    border-bottom: 1px solid #eee;
+    font-weight: bold;
+    text-align: center;
+}
+
+.day-cell {
+    position: relative;
+    height: 80px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    box-sizing: border-box;
+    overflow: hidden;
+}
+
+.day-cell a.day-link {
+    display: block;
+    position: absolute;
+    inset: 0;
+    /* セル全体をクリック可能にする */
+    padding: 6px;
+    color: inherit;
+    text-decoration: none;
+    transition: background-color 0.2s;
+}
+
+.day-cell:hover a.day-link {
+    background-color: #f0f8ff;
+}
+
+/* 選択中のセル強調 */
+.day-cell.selected-day a.day-link {
+    border: 2px solid #3399ff;
+    background-color: #cce5ff;
+    box-sizing: border-box;
+}
+
+/* 日付数字 */
+.day-number {
+    font-weight: bold;
+}
+
+/* 金額 */
+.money-text {
+    font-size: 0.8em;
+    line-height: 1.2;
+}
+
+.money-text.income {
+    color: #007700;
+}
+
+.money-text.expense {
+    color: #cc0000;
+}
+
+/* 空のセル ( .day.empty -> .day-cell.empty に修正) */
+.day-cell.empty {
+    border: none;
+    background: transparent;
+}
+
+/* ===========================
+   詳細エリア (テーブル)
+   =========================== */
+.detail-area {
+    margin-top: 18px;
+    padding-top: 12px;
+    border-top: 1px dashed #ddd;
+}
+
+.entries {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.entries th,
+.entries td {
+    padding: 8px;
+    border: 1px solid #eee;
+    text-align: left;
+}
+
+/* ===========================
+   フラッシュメッセージ
+   =========================== */
+.flash {
+    margin: 8px 0;
+}
+
+.flash-item {
+    padding: 8px;
+    border: 1px solid #cfeeff;
+    border-radius: 4px;
+    background: #f0f9ff;
+}
+
+/* ===========================
+   タブナビゲーション
+   =========================== */
+.tabs {
+    display: flex;
+    margin-top: 12px;
+    margin-bottom: 12px;
+    border-bottom: 2px solid #ddd;
+}
+
+.tab-link {
+    padding: 10px 15px;
+    margin-bottom: -2px;
+    /* border-bottomを隠すため */
+    border: 1px solid transparent;
+    border-bottom: none;
+    border-radius: 6px 6px 0 0;
+    color: #555;
+    font-weight: bold;
+    text-decoration: none;
+    transition: background-color 0.2s;
+}
+
+.tab-link:hover {
+    background-color: #f5f5f5;
+}
+
+.tab-link.active {
+    border: 2px solid #007bff;
+    border-bottom: 2px solid white;
+    /* 下線を非表示にして強調 */
+    background-color: white;
+    color: #007bff;
+}
+
+/* 入力画面単独表示時のフォーム幅調整 */
+.large-form {
+    flex: none;
+    /* flex: 1 を解除 */
+    width: 100%;
+    max-width: 600px;
+    margin-top: 12px;
+}
+
+/* ===========================
+   固定支出の一覧エリア
+   =========================== */
+.fixed-entries-area {
+    margin-top: 20px;
+}
+
+.fixed-entries-area h3 {
+    margin-top: 0;
+    padding-bottom: 5px;
+    border-bottom: 1px dashed #ddd;
+}
+
+/* ===========================
+   月移動ナビゲーション
+   =========================== */
+.month-navigation {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+    padding: 6px 0;
+    border-bottom: 1px solid #eee;
+}
+
+.current-month-display {
+    flex-grow: 1;
+    text-align: center;
+}
+
+.current-month-display .select-form {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+.current-month-display .select-form label {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 4px;
+    font-size: 1.2em;
+    font-weight: bold;
+}
+
+/* ラベル内のテキスト（"年", "月"）を非表示にする（selectタグは残る）*/
+.current-month-display .select-form label:before {
+    content: none;
+}
+
+/* selectタグのスタイル調整 */
+.current-month-display .select-form select {
+    padding: 6px 8px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    font-size: 1em;
+    font-weight: bold;
+    appearance: none;
+}
+
+.current-month-display .select-form select[name="year"] {
+    width: 80px;
+}
+
+.current-month-display .select-form select[name="month"] {
+    width: 60px;
+}
+
+.nav-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    background-color: #f0f0f0;
+    color: #333;
+    font-size: 1.2em;
+    text-decoration: none;
+    transition: background-color 0.2s;
+}
+
+.nav-button:hover {
+    background-color: #e0e0e0;
+}
+
+
+/* ===========================
+   月次合計エリア
+   =========================== */
+.month-summary-area {
+    margin-top: 20px;
+    padding: 15px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    background-color: #f9f9f9;
+}
+
+.month-summary-area h3 {
+    margin-top: 0;
+    padding-bottom: 5px;
+    border-bottom: 1px solid #eee;
+}
+
+.summary-cards {
+    display: flex;
+    flex-wrap: wrap;
+    /* 小さい画面で折り返す */
+    gap: 15px;
+    margin-top: 10px;
+}
+
+.summary-card {
+    flex: 1;
+    min-width: 150px;
+    padding: 10px;
+    border-radius: 6px;
+    text-align: center;
+}
+
+.summary-card h4 {
+    margin: 0 0 5px 0;
+    font-size: 0.9em;
+    color: #555;
+}
+
+.summary-card p {
+    margin: 0;
+    font-size: 1.3em;
+    font-weight: bold;
+}
+
+.income-card {
+    border: 1px solid #c8e6c9;
+    background-color: #e6ffed;
+    color: #007700;
+}
+
+.expense-card {
+    border: 1px solid #ffc8c8;
+    background-color: #ffe6e6;
+    color: #cc0000;
+}
+
+.balance-card {
+    border: 1px solid #cce5ff;
+    background-color: #f0f8ff;
+    color: #333;
+}
+
+.balance-card.negative {
+    /* 収支がマイナスの場合は赤くする */
+    border: 1px solid #ffdcdc;
+    background-color: #fff0f0;
+    color: #cc0000;
+}
+
+/* ===========================
+   清算エリア
+   =========================== */
+.settlement-area {
+    padding: 15px;
+}
+
+.settlement-result {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    max-width: 500px;
+    margin: 20px auto;
+    padding: 30px 20px;
+    border: 2px solid #007bff;
+    border-radius: 10px;
+    background-color: #f0f8ff;
+    text-align: center;
+}
+
+.direction-display {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    font-size: 2.5em;
+    font-weight: bold;
+    color: #333;
+}
+
+.direction-display .arrow {
+    font-size: 1.5em;
+    color: #007bff;
+}
+
+.direction-display .payer {
+    color: #cc0000;
+}
+
+.direction-display .receiver {
+    color: #007700;
+}
+
+.no-payment {
+    border: 1px solid #ddd;
+    background-color: #f5f5f5;
+}
+
+.no-payment-message {
+    margin: 0;
+    font-size: 1.2em;
+    color: #555;
+}
+
+.amount-to-pay {
+    margin: 10px 0 0 0;
+    font-size: 1.2em;
+    color: #555;
+}
+
+.amount-to-pay .amount {
+    font-size: 1.8em;
+    font-weight: bold;
+    color: #000;
+}
+
+.settlement-table {
+    width: 100%;
+    margin-top: 10px;
+}
+
+.settlement-table th {
+    background-color: #f9f9f9;
+}
+
+.settlement-table td.money-expense {
+    font-weight: bold;
+    text-align: right;
+    color: #cc0000;
+}
+
+.calculation-summary {
+    padding-left: 0;
+    line-height: 1.8;
+    list-style-type: none;
+}
+
+.calculation-summary li {
+    margin-bottom: 3px;
+    padding-bottom: 3px;
+    border-bottom: 1px dotted #eee;
+    font-size: 0.9em;
+}
+
+/* ===========================
+   分析ページ
+   =========================== */
+.member-filter-form {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 15px;
+    margin-bottom: 20px;
+}
+
+.member-filter-form label {
+    font-weight: bold;
+    white-space: nowrap;
+}
+
+.member-filter-form select {
+    padding: 6px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+}
+
+/* ========================================================
+   レスポンシブ対応 (768px以下)
+   ======================================================== */
+@media (max-width: 768px) {
+
+    /* 1. 全体的なコンテナのパディング調整と幅の確保 */
+    body {
+        margin: 4px;
+    }
+
+    .container {
+        padding: 0 4px;
+    }
+
+    /* 2. カレンダー・入力フォームエリアの縦積み */
+    .top-area {
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    /* 3. カレンダーコントロールとフォームエリアの幅をフルにする */
+    .calendar-controls {
+        width: 100%;
+        max-width: 100%;
+        padding: 8px;
+        box-sizing: border-box;
+    }
+
+    .form-area {
+        width: 100%;
+        padding: 8px;
+    }
+
+    .large-form {
+        max-width: 100%;
+        box-sizing: border-box;
+    }
+
+    /* 4. 入力フォームの行内の調整 */
+    .entry-form .row {
+        flex-direction: column;
+        gap: 8px;
+        margin-bottom: 8px;
+    }
+
+    .entry-form label {
+        flex: none;
+    }
+
+    .entry-form input[type="text"],
+    .entry-form input[type="date"],
+    .entry-form input[type="number"],
+    .entry-form select {
+        box-sizing: border-box;
+    }
+
+    .category-select-area {
+        flex: 0 0 100%;
+        min-width: 100%;
+    }
+
+    /* アイコンラベルの幅を、ボタンサイズに合わせて上書き */
+    .entry-form label.icon-label {
+        width: 55px;
+        /* 矛盾していた(45px/60px)ため、icon-buttonのサイズに合わせる */
+        min-width: auto;
+        flex: 0 0 auto;
+    }
+
+    .icon-buttons {
+        gap: 5px;
+        /* スマホでのアイコン間隔をさらに詰める */
+    }
+
+    .icon-button {
+        width: 55px;
+        height: 55px;
+        padding: 0;
+    }
+
+    /* 5. カレンダーの日付セルをコンパクトにする */
+    .calendar {
+        margin-top: 5px;
+    }
+
+    .weekdays,
+    .week {
+        gap: 2px;
+        /* セル間の隙間を最小限に */
+    }
+
+    .day-cell {
+        height: 50px;
+        line-height: 1.1;
+        padding: 0;
+    }
+
+    /* セレクタを元と合わせる (.day-link -> a.day-link) */
+    a.day-link {
+        display: block;
+        height: 100%;
+        padding: 2px;
+        box-sizing: border-box;
+    }
+
+    .day-number {
+        font-size: 0.8em;
+        line-height: 1.1;
+    }
+
+    .money-text {
+        font-size: 8px;
+        line-height: 1.1;
+        margin-top: 1px;
+    }
+
+    /* 6. タブの調整 */
+    .tabs {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 4px;
+        margin-top: 4px;
+        margin-bottom: 4px;
+    }
+
+    .tab-link {
+        flex-grow: 1;
+        padding: 6px 8px;
+        font-size: 0.85em;
+        text-align: center;
+    }
+
+    /* 7. テーブルの対応 (横スクロール) */
+    .table-responsive {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .entries {
+        min-width: 550px;
+        font-size: 0.9em;
+    }
+
+    .entries th,
+    .entries td {
+        padding: 6px 4px;
+    }
+
+    /* 8. 清算画面の調整 */
+    .settlement-result {
+        padding: 15px 10px;
+    }
+
+    .direction-display {
+        gap: 8px;
+        font-size: 1.6em;
+    }
+
+    .amount-to-pay .amount {
+        font-size: 1.8em;
+    }
+}

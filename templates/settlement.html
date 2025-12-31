@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="top-area">
+    <div class="calendar-controls">
+        <div class="month-navigation">
+            <a href="{{ url_for('settlement', year=prev_month.year, month=prev_month.month) }}" class="nav-button">
+                <span class="arrow">◀︎</span>
+            </a>
+            <div class="current-month-display">
+                <form method="get" action="{{ url_for('settlement') }}" class="select-form">
+                    <label>
+                        <select name="year" onchange="this.form.submit()">
+                            {% for y in range(2020, 2031) %}
+                            <option value="{{ y }}" {% if y==year %}selected{% endif %}>{{ y }}年</option>
+                            {% endfor %}
+                        </select>
+                    </label>
+                    <label>
+                        <select name="month" onchange="this.form.submit()">
+                            {% for m in range(1,13) %}
+                            <option value="{{ m }}" {% if m==month %}selected{% endif %}>{{ m }}月</option>
+                            {% endfor %}
+                        </select>
+                    </label>
+                </form>
+            </div>
+
+            <a href="{{ url_for('settlement', year=next_month.year, month=next_month.month) }}" class="nav-button">
+                <span class="arrow">▶︎</span>
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="settlement-area">
+    <h2>💰 {{ year }}年 {{ month }}月 の割り勘清算</h2>
+
+    {% if payment_amount > 0 %}
+    <div class="settlement-result">
+        <div class="direction-display">
+            <span class="payer">{{ payer }}</span>
+            <span class="arrow">→</span>
+            <span class="receiver">{{ receiver }}</span>
+        </div>
+        <p class="amount-to-pay">
+            <span class="amount">{{ "{: ,}".format(payment_amount) }}</span> 円
+        </p>
+    </div>
+    {% else %}
+    <div class="settlement-result no-payment">
+        <p class="no-payment-message">{{ settlement_message }}</p>
+    </div>
+    {% endif %}
+
+    <div class="settlement-details" style="margin-top: 30px;">
+        <h3>清算内訳</h3>
+        {% if shared_entries %}
+        <div class="table-responsive">
+            <table class="entries settlement-table">
+                <thead>
+                    <tr>
+                        <th>日付</th>
+                        <th>項目</th>
+                        <th>金額</th>
+                        <th>支払者</th>
+                        <th>メモ</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for entry in shared_entries %}
+                    <tr>
+                        <td>{{ entry.date }}</td>
+                        <td>{{ entry.item }}</td>
+                        <td class="money-expense">{{ "{: ,}".format(entry.money) }}</td>
+                        <td>{{ entry.paid_by }}</td>
+                        <td>{{ entry.memo }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p>「両方」負担として登録された支出の明細はありません。</p>
+        {% endif %}
+
+        <h4 style="margin-top: 20px;">計算概要</h4>
+        <ul class="calculation-summary">
+            <li><strong>割り勘対象の支出総額:</strong> {{ "{: ,}".format(total_shared_expense) }} 円</li>
+            <li><strong>りんの支払総額:</strong> {{ "{: ,}".format(rin_paid) }} 円</li>
+            <li><strong>まほの支払総額:</strong> {{ "{: ,}".format(maho_paid) }} 円</li>
+        </ul>
+        <p style="font-size: 0.9em; color: #777;">※ 清算金額は四捨五入され、整数で表示しています。</p>
+    </div>
+</div>
+{% endblock %}
